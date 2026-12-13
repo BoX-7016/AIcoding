@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>跳跃跑酷 · 小跳蛙</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="game" tabindex="-1" aria-label="跳跃跑酷游戏画面"></canvas>
+
+  <audio id="bgm" loop preload="none" src="music.mp3"></audio>
+
+  <!-- ===== 首页（独立整页，非弹窗） ===== -->
+  <div id="home-screen" class="page">
+    <div class="page-sky">
+      <div class="deco-sun"></div>
+      <div class="deco-cloud c1"></div>
+      <div class="deco-cloud c2"></div>
+      <div class="deco-cloud c3"></div>
+      <div class="deco-hill h1"></div>
+      <div class="deco-hill h2"></div>
+      <div class="deco-ground"></div>
+      <div class="panel">
+        <div class="logo-frog">🐸</div>
+        <h1 class="game-title">跳跃跑酷</h1>
+        <p class="home-sub">控制小跳蛙闯过 10 个难关</p>
+        <p class="home-stats" id="home-stats"></p>
+        <div class="menu-buttons">
+          <button class="menu-btn primary" id="btn-play" type="button">▶ 开始游戏</button>
+          <button class="menu-btn" id="btn-levels" type="button">🗺 选择关卡</button>
+          <button class="menu-btn" id="btn-settings" type="button">⚙️ 设置</button>
+          <button class="menu-btn" id="btn-help" type="button">❓ 玩法说明</button>
+        </div>
+        <p class="home-foot">v0.22 · 键盘 / 触屏双端适配</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 选关（独立整页） ===== -->
+  <div id="level-screen" class="page hidden">
+    <div class="page-sky">
+      <div class="deco-sun"></div>
+      <div class="deco-cloud c1"></div>
+      <div class="deco-cloud c2"></div>
+      <div class="deco-hill h1"></div>
+      <div class="deco-hill h2"></div>
+      <div class="deco-ground"></div>
+      <div class="panel">
+        <h2 class="panel-title">🐸 选择关卡</h2>
+        <p class="panel-sub">通关当前关卡解锁下一关 · 跳跃越少星级越高</p>
+        <div id="level-grid"></div>
+        <button class="menu-btn small" id="btn-levels-back" type="button">← 返回首页</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 设置（独立整页） ===== -->
+  <div id="settings-screen" class="page hidden">
+    <div class="page-sky">
+      <div class="deco-sun"></div>
+      <div class="deco-cloud c2"></div>
+      <div class="deco-hill h1"></div>
+      <div class="deco-hill h2"></div>
+      <div class="deco-ground"></div>
+      <div class="panel">
+        <h2 class="panel-title">⚙️ 设置</h2>
+        <div class="volume-row">
+          <label class="setting-row">
+            <span>🎵 音乐音量</span>
+            <input type="range" id="music-volume" min="0" max="100" step="1" value="60">
+          </label>
+          <label class="setting-row">
+            <span>🔊 音效音量</span>
+            <input type="range" id="sfx-volume" min="0" max="100" step="1" value="80">
+          </label>
+        </div>
+        <button class="menu-btn danger" id="btn-reset" type="button">🗑 清除存档</button>
+        <button class="menu-btn small" id="btn-settings-back" type="button">← 返回首页</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 帮助（独立整页） ===== -->
+  <div id="help-screen" class="page hidden">
+    <div class="page-sky">
+      <div class="deco-sun"></div>
+      <div class="deco-cloud c3"></div>
+      <div class="deco-hill h1"></div>
+      <div class="deco-hill h2"></div>
+      <div class="deco-ground"></div>
+      <div class="panel">
+        <h2 class="panel-title">❓ 玩法说明</h2>
+        <div class="help-text">
+          <p>🐸 控制小跳蛙躲开滚来的石头，跑得越远越好。</p>
+          <p>⌨️ 电脑：空格 / ↑ / W 跳跃，长按跳更高；M 静音，P 暂停。</p>
+          <p>📱 手机：点一下跳，长按跳更高。</p>
+          <p>🏁 每关跑够目标距离即过关（右上角进度条），通关解锁下一关。</p>
+          <p>⭐ 跳跃越少星级越高；收集至少 60% 金币可额外加星，使用护盾或复活通关最多 1 星。</p>
+          <p>🎵 背景音乐在 3-2-1 倒计时结束后响起，死亡/通关即停止（仅在游戏进行时播放）。</p>
+        </div>
+        <button class="menu-btn small" id="btn-help-back" type="button">← 返回首页</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 暂停（浮层：需要看到冻结的游戏画面） ===== -->
+  <div id="pause-overlay" class="screen hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+    <div class="panel">
+      <h2 class="panel-title" id="pause-title">⏸ 已暂停</h2>
+      <div class="menu-buttons">
+        <button class="menu-btn primary" id="btn-resume" type="button">▶ 继续</button>
+        <button class="menu-btn" id="btn-restart-level" type="button">🔄 重新开始本关</button>
+        <button class="menu-btn" id="btn-pause-quit" type="button">🗺 返回选关</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 结算（独立整页） ===== -->
+  <div id="result-overlay" class="page hidden" role="dialog" aria-modal="true" aria-labelledby="result-title">
+    <div class="page-sky">
+      <div class="deco-sun"></div>
+      <div class="deco-cloud c1"></div>
+      <div class="deco-cloud c2"></div>
+      <div class="deco-hill h1"></div>
+      <div class="deco-hill h2"></div>
+      <div class="deco-ground"></div>
+      <div class="panel">
+        <h2 class="panel-title" id="result-title">💥 游戏结束</h2>
+        <div id="result-stats" class="result-stats"></div>
+        <div class="menu-buttons">
+          <button class="menu-btn primary" id="btn-retry" type="button">🔄 重新挑战</button>
+          <button class="menu-btn" id="btn-result-quit" type="button">🗺 返回选关</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 游戏内小控件 -->
+  <div id="in-game-controls" class="hidden">
+    <button id="pause-btn" class="icon-btn" type="button" title="暂停（P）" aria-label="暂停游戏">⏸</button>
+  </div>
+  <div id="rotate-tip" role="status">📱 横屏体验更佳</div>
+
+  <div id="music-control" title="背景音乐音量">
+    <button id="music-toggle" type="button" aria-label="背景音乐开关">🔊</button>
+    <input id="music-volume-mini" type="range" min="0" max="100" step="1" value="60" aria-label="背景音乐音量">
+  </div>
+
+  <!-- 音乐状态提示（正常播放时隐藏，出问题时显示原因） -->
+  <div id="music-status" class="hidden" role="status" aria-live="polite"></div>
+
+  <script src="game.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>
